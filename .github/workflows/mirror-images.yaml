@@ -36,7 +36,7 @@ jobs:
       - name: Verify digests
         run: |
           set -euo pipefail
-          check() { docker buildx imagetools inspect "$1" | grep -q "$2" && echo "OK $1"; }
+          check() { out="$(docker buildx imagetools inspect "$1")"; echo "$out" | grep -q "$2"; echo "OK $1"; }
           check "$DST/csi-node-driver-registrar:v2.14.0" "sha256:5244abbe87e01b35adeb8bb13882a74785df0c0619f8325c9e950395c3f72a97"
           check "$DST/livenessprobe:v2.16.0" "sha256:88092d100909918ae0a768956cf78c88bc59cd7232720f7cdbdfb5d2e235001e"
           check "$DST/csi-provisioner:v5.3.0" "sha256:bb057f866177d5f4139a1527e594499cbe0feeb67b63aaca8679dfdf0a6016f9"
