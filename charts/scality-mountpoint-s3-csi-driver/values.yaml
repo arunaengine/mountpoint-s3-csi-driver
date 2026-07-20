@@ -21,7 +21,7 @@ s3:
 
 # Container image configuration
 image:
-  repository: ghcr.io/scality/mountpoint-s3-csi-driver
+  repository: ghcr.io/arunaengine/mountpoint-s3-csi-driver
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
   tag: "2.2.0"
@@ -75,7 +75,7 @@ sidecars:
   nodeDriverRegistrar:
     # Source: https://github.com/kubernetes-csi/node-driver-registrar/releases
     image:
-      repository: ghcr.io/scality/mountpoint-s3-csi-driver/csi-node-driver-registrar
+      repository: ghcr.io/arunaengine/mountpoint-s3-csi-driver/csi-node-driver-registrar
       tag: v2.14.0@sha256:5244abbe87e01b35adeb8bb13882a74785df0c0619f8325c9e950395c3f72a97
       pullPolicy: IfNotPresent
     env:
@@ -92,7 +92,7 @@ sidecars:
   livenessProbe:
     # Source: https://github.com/kubernetes-csi/livenessprobe/releases
     image:
-      repository: ghcr.io/scality/mountpoint-s3-csi-driver/livenessprobe
+      repository: ghcr.io/arunaengine/mountpoint-s3-csi-driver/livenessprobe
       tag: v2.16.0@sha256:88092d100909918ae0a768956cf78c88bc59cd7232720f7cdbdfb5d2e235001e
       pullPolicy: IfNotPresent
     volumeMounts:
@@ -102,7 +102,7 @@ sidecars:
   csiProvisioner:
     # Source: https://github.com/kubernetes-csi/external-provisioner/releases
     image:
-      repository: ghcr.io/scality/mountpoint-s3-csi-driver/csi-provisioner
+      repository: ghcr.io/arunaengine/mountpoint-s3-csi-driver/csi-provisioner
       tag: v5.3.0@sha256:bb057f866177d5f4139a1527e594499cbe0feeb67b63aaca8679dfdf0a6016f9
       pullPolicy: IfNotPresent
     resources: {}
@@ -136,9 +136,9 @@ mountpointPod:
   headroomPriorityClassName: mount-s3-headroom
   # Image to use for headroom pods (typically a pause container)
   headroomImage:
-    repository: ghcr.io/scality/mountpoint-s3-csi-driver/pause
-    # Private Scality package; digest unresolved. Replace placeholder before use.
-    tag: "3.10@sha256:__PIN_PAUSE_3_10__"
+    repository: ghcr.io/arunaengine/mountpoint-s3-csi-driver/pause
+    # Mirrored from registry.k8s.io/pause:3.10 (digest-preserving copy).
+    tag: "3.10@sha256:ee6521f290b2168b6e0935a181d4cff9be1ac3f505666ef0e3c98fae8199917a"
     pullPolicy: IfNotPresent
 
 # TLS configuration for custom CA certificates
@@ -159,9 +159,9 @@ tls:
   # The default is a Scality-mirrored Alpine image hosted on GHCR for air-gapped and rate-limit-free pulls.
   # Any Alpine-based image with ca-certificates installed can be used, for example:
   #   repository: alpine           # Docker Hub (subject to pull rate limits)
-  #   repository: ghcr.io/scality/mountpoint-s3-csi-driver/alpine  # Scality mirror on GHCR (default)
+  #   repository: ghcr.io/arunaengine/mountpoint-s3-csi-driver/alpine  # Scality mirror on GHCR (default)
   initImage:
-    repository: ghcr.io/scality/mountpoint-s3-csi-driver/alpine
+    repository: ghcr.io/arunaengine/mountpoint-s3-csi-driver/alpine
     tag: "3.21@sha256:c3f8e73fdb79deaebaa2037150150191b9dcbfba68b4a46d70103204c53f4709"
     pullPolicy: IfNotPresent
   initResources:

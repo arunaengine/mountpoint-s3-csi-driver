@@ -1,0 +1,44 @@
+name: Mirror Sidecar Images
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "mirror-*"
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  DST: ghcr.io/${{ github.repository }}
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772 # v3.4.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Digest-preserving copies of the audited sidecar images into our own
+      # namespace; pause comes from the canonical registry.k8s.io source.
+      - name: Mirror images
+        run: |
+          set -euo pipefail
+          copy() { docker buildx imagetools create --tag "$2" "$1"; }
+          copy "ghcr.io/scality/mountpoint-s3-csi-driver/csi-node-driver-registrar@sha256:5244abbe87e01b35adeb8bb13882a74785df0c0619f8325c9e950395c3f72a97" "$DST/csi-node-driver-registrar:v2.14.0"
+          copy "ghcr.io/scality/mountpoint-s3-csi-driver/livenessprobe@sha256:88092d100909918ae0a768956cf78c88bc59cd7232720f7cdbdfb5d2e235001e" "$DST/livenessprobe:v2.16.0"
+          copy "ghcr.io/scality/mountpoint-s3-csi-driver/csi-provisioner@sha256:bb057f866177d5f4139a1527e594499cbe0feeb67b63aaca8679dfdf0a6016f9" "$DST/csi-provisioner:v5.3.0"
+          copy "ghcr.io/scality/mountpoint-s3-csi-driver/alpine@sha256:c3f8e73fdb79deaebaa2037150150191b9dcbfba68b4a46d70103204c53f4709" "$DST/alpine:3.21"
+          copy "registry.k8s.io/pause@sha256:ee6521f290b2168b6e0935a181d4cff9be1ac3f505666ef0e3c98fae8199917a" "$DST/pause:3.10"
+      - name: Verify digests
+        run: |
+          set -euo pipefail
+          check() { docker buildx imagetools inspect "$1" | grep -q "$2" && echo "OK $1"; }
+          check "$DST/csi-node-driver-registrar:v2.14.0" "sha256:5244abbe87e01b35adeb8bb13882a74785df0c0619f8325c9e950395c3f72a97"
+          check "$DST/livenessprobe:v2.16.0" "sha256:88092d100909918ae0a768956cf78c88bc59cd7232720f7cdbdfb5d2e235001e"
+          check "$DST/csi-provisioner:v5.3.0" "sha256:bb057f866177d5f4139a1527e594499cbe0feeb67b63aaca8679dfdf0a6016f9"
+          check "$DST/alpine:3.21" "sha256:c3f8e73fdb79deaebaa2037150150191b9dcbfba68b4a46d70103204c53f4709"
+          check "$DST/pause:3.10" "sha256:ee6521f290b2168b6e0935a181d4cff9be1ac3f505666ef0e3c98fae8199917a"
